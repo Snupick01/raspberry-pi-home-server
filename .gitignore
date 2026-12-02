@@ -1,0 +1,10 @@
+# Never commit secrets, data, logs or backups
+.env
+*.key
+*.pem
+id_*
+!id_*.pub
+backups/
+logs/
+*.log
+uptime-kuma/data/

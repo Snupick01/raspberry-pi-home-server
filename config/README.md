@@ -1,0 +1,7 @@
+# Config files
+
+Copies of the real settings files from the server, so you can see exactly what was changed. Nothing secret goes in here: no keys, passwords, tokens or addresses.
+
+| File | Lives on the Pi at | Step |
+|---|---|---|
+| [10-hardening.conf](10-hardening.conf) | `/etc/ssh/sshd_config.d/10-hardening.conf` | [Step 4 · Lock down SSH](../docs/04-secure-ssh.md) |

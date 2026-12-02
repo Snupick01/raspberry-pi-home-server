@@ -1,0 +1,89 @@
+# Raspberry Pi 5 home server
+
+**A beginner's step-by-step guide to a small, secure home server on a Raspberry Pi 5 running Debian 13. No monitor or keyboard needed: everything is done from a Windows PC.**
+
+![Raspberry Pi 5](https://img.shields.io/badge/Raspberry%20Pi-5-C51A4A?logo=raspberrypi&logoColor=white)
+![Debian 13](https://img.shields.io/badge/Debian-13%20trixie-A81D33?logo=debian&logoColor=white)
+![Made on Windows](https://img.shields.io/badge/guide%20for-Windows%20PC-0078D4)
+![Status](https://img.shields.io/badge/status-in%20progress-yellow)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+I built this server on my own Pi and wrote down every step as I went, including the mistakes I made and how I fixed them. **A step appears here only after it has worked on my Pi.**
+
+---
+
+## What you'll build
+
+- **Raspberry Pi OS Lite (64-bit):** Debian 13 "trixie" without a desktop, set up from the PC
+- **SSH with keys only:** no passwords, no root login, so password guessing is useless
+- **A firewall** that blocks everything coming in except SSH from your home network
+- **Automatic security updates**
+- **Remote access from anywhere** through Tailscale, without opening ports on your router
+- **Docker with Uptime Kuma**, a monitoring dashboard that sends alerts to Telegram
+- **A weekly health check and nightly backups,** with a restore that is actually tested
+
+```mermaid
+flowchart LR
+    PC([Your PC or phone]) -- "SSH, keys only" --> TS{{Tailscale<br/>private network}}
+    TS --> S
+    subgraph S [Raspberry Pi 5 · Debian 13]
+      FW[ufw firewall] --> SSH[OpenSSH]
+      D[Docker] --> UK[Uptime Kuma<br/>dashboard]
+      CRON[cron] --> B[nightly backup]
+      CRON --> H[weekly health check]
+      UU[automatic security updates]
+    end
+    UK -- alerts --> TG([Telegram])
+```
+
+## The steps
+
+| # | Step | Time | Status |
+|:-:|---|:-:|:-:|
+| 1 | [Get ready: hardware and your SSH key](docs/01-get-ready.md) | 30 min | ✅ |
+| 2 | [Write the system to the card](docs/02-write-the-card.md) | 30 min | ✅ |
+| 3 | [First login and updates](docs/03-first-login.md) | 30 min | ✅ |
+| 4 | [Lock down SSH](docs/04-secure-ssh.md) | 15 min | ✅ |
+| 5 | Firewall | 15 min | ⏳ |
+| 6 | Automatic security updates | 10 min | ⏳ |
+| 7 | Remote access with Tailscale | 20 min | ⏳ |
+| 8 | Docker and a monitoring dashboard | 1 h | ⏳ |
+| 9 | Health check and backups | 45 min | ⏳ |
+| 10 | Keep your setup on GitHub | 20 min | ⏳ |
+
+✅ tested and written up · ⏳ coming next
+
+**Stuck?** See **[Common problems](docs/common-problems.md)**. It lists every problem I ran into, with the fix.
+
+## What you need
+
+| | |
+|---|---|
+| **Board** | Raspberry Pi 5 (any RAM size; mine has 8 GB) |
+| **Power** | The official 27 W USB-C power supply. A phone charger is often too weak. |
+| **Storage** | A microSD card, 32 GB or more (mine is 64 GB), and a card reader for your PC |
+| **Network** | A network cable to your router is best. Wi-Fi also works. |
+| **Cooling** | Recommended, because the server runs all the time (Active Cooler or a case with a fan) |
+| **PC** | Windows 10 or 11. Mac notes are included where the steps differ. |
+
+## Before you start: how to read this guide
+
+> [!IMPORTANT]
+> **Check where you are before you type.** Some commands run on your **PC** and some on the **Pi**. The start of the line tells you which:
+>
+> | You see | You are on | Type commands marked |
+> |---|---|---|
+> | `PS C:\Users\you>` | your Windows PC (PowerShell) | **On your PC** |
+> | `alex@homelab:~ $` | the Raspberry Pi | **On the Pi** |
+
+- In this guide the user on the Pi is called **`alex`** and the Pi is called **`homelab`**. Use your own username wherever you see `alex`.
+- Copy each command exactly, one box at a time, and compare what you see with **"What you should see"**.
+- In the terminal, **Ctrl+C stops** a command, the **up arrow** brings back the last one, and **Tab** completes names.
+
+## About this guide
+
+I planned the setup and drafted the steps with an AI assistant, then did every step myself on my own Raspberry Pi: typing the commands, checking the results and fixing what went wrong. Each page was written up from what actually happened. The repository contains no keys, passwords, tokens or addresses.
+
+## License
+
+[MIT](LICENSE). Use it, change it, share it.

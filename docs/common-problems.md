@@ -1,0 +1,118 @@
+# Common problems
+
+These are the problems I actually ran into while building the server, with what fixed them. If yours isn't here, the error message's **last line** usually says what went wrong.
+
+**Jump to:**
+[SSH key](#creating-the-ssh-key) · [Writing the card](#writing-the-card) · [Logging in](#logging-in) · [Typing commands](#typing-commands)
+
+---
+
+## Creating the SSH key
+
+### The key file has the passphrase as its name
+
+`ssh-keygen` asks for the **file name first** and the passphrase second. If you type your passphrase at `Enter file in which to save the key`, it creates two files named after your passphrase.
+
+**Fix (on your PC):** list them, then delete both. Replace `YOURPHRASE` with what you typed.
+
+```powershell
+Get-ChildItem 'YOURPHRASE*'
+Remove-Item -LiteralPath 'YOURPHRASE', 'YOURPHRASE.pub'
+```
+
+Then run `ssh-keygen` again: press **Enter** at the file question and set a **new** passphrase. The old one has been on your screen, so don't use it.
+
+### `Saving key "…" failed: No such file or directory`
+
+You pasted a command while `ssh-keygen` was still waiting for an answer, so it took the command as a file name. Run `ssh-keygen` again and answer its three questions before you type anything else.
+
+## Writing the card
+
+### Windows wants to format the card
+
+While Imager writes the card, or right after, Windows may say *"You need to format the disk"*, *"You do not have sufficient rights to perform this operation"* or *"Windows can't format G"*.
+
+**Fix:** click **Cancel** or **Close** every time, and let Imager finish. Windows can't read the Linux part of the card, so it offers to format it. Formatting would erase what Imager just wrote.
+
+## Logging in
+
+### `Permission denied (publickey)` on the first login
+
+If it fails **without asking for your passphrase**, the Pi didn't accept the key your PC offered.
+
+1. **Check which key your PC offers (on your PC):**
+
+   ```powershell
+   ssh -v alex@homelab.local 2>&1 | Select-String "attempt|Offering|identity|Authentications"
+   ```
+
+   `Offering public key: …id_ed25519` means your PC is sending the key, so the problem is on the Pi's side.
+2. **Check that it's the key you gave Imager:**
+
+   ```powershell
+   ssh-keygen -lf $env:USERPROFILE\.ssh\id_ed25519.pub
+   ```
+
+   On Imager's Remote access page, click **SHOW** and compare the end of the line.
+3. **Check the username:** it must be exactly what you typed in Imager, in lowercase.
+4. **Wait longer:** on the first start, the Pi installs your key a few minutes after SSH is already answering.
+
+**What fixed it for me:** writing the card again in Imager with the same settings, checking that the SSH page said **1 SSH key configured**, and waiting a full 5 minutes before logging in.
+
+### `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!` after rewriting the card
+
+A freshly written card gives the Pi a new identity, and your PC still remembers the old one. **On your PC**, forget the old one:
+
+```powershell
+ssh-keygen -R homelab.local
+```
+
+Then log in again and type `yes` to the new fingerprint.
+
+### SSH asks about the authenticity of host again
+
+```
+The authenticity of host 'homelab.local (192.168.1.50)' can't be established.
+ED25519 key fingerprint is SHA256:…
+```
+
+Before you type `yes`, make sure it's really your Pi. **On the Pi** (in a window that is already logged in), run:
+
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+If the `SHA256:…` matches what your PC shows, type `yes`. If it doesn't match, type `no` and find out what is answering at that address.
+
+### `Could not resolve hostname homelab.local`
+
+The Pi isn't on the network yet, or your network doesn't pass on `.local` names. Wait two minutes and try again. Otherwise, use the Pi's address from your router's device list: `ssh alex@192.168.1.50`.
+
+## Typing commands
+
+### `grep : The term 'grep' is not recognized` / `-bash: Get-Service: command not found`
+
+The command was typed on the wrong machine. Linux commands only work on the Pi, and PowerShell commands only on the PC. Check the start of the line:
+
+| You see | You are on |
+|---|---|
+| `PS C:\…>` | your Windows PC |
+| `alex@homelab:~ $` | the Pi |
+
+Use `ssh homelab` (or `ssh alex@homelab.local`) to go to the Pi, and `exit` to come back.
+
+### The screen fills with `y` and won't stop
+
+You typed `yes` on the Pi instead of answering a question on the PC. `yes` is a real Linux command: it prints `y` forever. Press **Ctrl+C**. If the window doesn't react, close it. Nothing on the Pi has changed.
+
+### nano joins pasted lines into one line
+
+When I pasted several lines into `nano`, they arrived as one long line. Either paste one line at a time, or write the file with a single `printf … | sudo tee …` command, as in [Step 4](04-secure-ssh.md).
+
+### `Error writing …: No such file or directory` in nano
+
+There is a typo in the folder name. For example, `sshd+config.d` should be `sshd_config.d`, with an underscore (Shift and the minus key). Leave nano without saving (**Ctrl+X**, then **N**) and open the right path.
+
+---
+
+[← Overview](../README.md)
