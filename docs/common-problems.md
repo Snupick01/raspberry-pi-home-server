@@ -105,6 +105,10 @@ Use `ssh homelab` (or `ssh alex@homelab.local`) to go to the Pi, and `exit` to c
 
 You typed `yes` on the Pi instead of answering a question on the PC. `yes` is a real Linux command: it prints `y` forever. Press **Ctrl+C**. If the window doesn't react, close it. Nothing on the Pi has changed.
 
+### The output ends with `(END)` and the prompt doesn't come back
+
+Some commands, such as `systemctl` and `journalctl`, show long output in a viewer called `less`. Press **`q`** to leave it. Arrow keys and Space scroll, and `/word` searches.
+
 ### nano joins pasted lines into one line
 
 When I pasted several lines into `nano`, they arrived as one long line. Either paste one line at a time, or write the file with a single `printf … | sudo tee …` command, as in [Step 4](04-secure-ssh.md).

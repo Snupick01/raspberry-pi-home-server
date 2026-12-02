@@ -73,6 +73,9 @@ Thu 2026-12-03 06:57:07 CET 7h       …  apt-daily-upgrade.timer  apt-daily-upg
 
 Both run every day at a slightly random time, so millions of computers don't all hit the servers at once.
 
+> [!TIP]
+> If the list opens in a viewer and the bottom line says `(END)`, press **`q`** to get back to the prompt.
+
 ## 5. The monthly update (by hand)
 
 > [!IMPORTANT]
