@@ -86,7 +86,7 @@ If the `SHA256:…` matches what your PC shows, type `yes`. If it doesn't match,
 
 ### `Could not resolve hostname homelab.local`
 
-The Pi isn't on the network yet, or your network doesn't pass on `.local` names. Wait two minutes and try again. Otherwise, use the Pi's address from your router's device list: `ssh alex@192.168.1.50`.
+The Pi isn't on the network yet (for example, it is still restarting), or your network doesn't pass on `.local` names. Wait two minutes and try again. Otherwise, use the Pi's address from your router's device list: `ssh alex@192.168.1.50`.
 
 ## Typing commands
 

@@ -123,4 +123,4 @@ Then check your home network with `ip -br a` and start this step again.
 
 ---
 
-[← Step 4](04-secure-ssh.md) · [Overview](../README.md) · **Next: Step 6 · Automatic security updates** (coming soon)
+[← Step 4](04-secure-ssh.md) · [Overview](../README.md) · **Next: [Step 6 · Automatic security updates →](06-automatic-updates.md)**
