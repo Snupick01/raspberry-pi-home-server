@@ -44,7 +44,7 @@ flowchart LR
 | 2 | [Write the system to the card](docs/02-write-the-card.md) | 30 min | ✅ |
 | 3 | [First login and updates](docs/03-first-login.md) | 30 min | ✅ |
 | 4 | [Lock down SSH](docs/04-secure-ssh.md) | 15 min | ✅ |
-| 5 | Firewall | 15 min | ⏳ |
+| 5 | [Firewall](docs/05-firewall.md) | 15 min | ✅ |
 | 6 | Automatic security updates | 10 min | ⏳ |
 | 7 | Remote access with Tailscale | 20 min | ⏳ |
 | 8 | Docker and a monitoring dashboard | 1 h | ⏳ |

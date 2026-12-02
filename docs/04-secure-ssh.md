@@ -103,4 +103,4 @@ sudo systemctl reload ssh
 
 ---
 
-[← Step 3](03-first-login.md) · [Overview](../README.md) · **Next: Step 5 · Firewall** (coming soon)
+[← Step 3](03-first-login.md) · [Overview](../README.md) · **Next: [Step 5 · Firewall →](05-firewall.md)**
