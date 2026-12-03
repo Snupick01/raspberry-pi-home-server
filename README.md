@@ -36,6 +36,8 @@ flowchart LR
     UK -- alerts --> TG([Telegram])
 ```
 
+![The finished monitoring dashboard: router, internet and GitHub profile all up](screenshots/uptime-kuma-dashboard.png)
+
 ## The steps
 
 | # | Step | Time | Status |

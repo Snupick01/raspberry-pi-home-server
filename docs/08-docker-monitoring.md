@@ -167,6 +167,10 @@ The address after **`via`** is the router.
 
 **Retries `2`** means it only alerts after three failed checks in a row, so a one-second hiccup doesn't wake you up.
 
+**What you should see** after a few minutes: three green monitors.
+
+![Uptime Kuma dashboard with three green monitors](../screenshots/uptime-kuma-dashboard.png)
+
 ## 6. Telegram alerts
 
 1. **In Telegram:**
