@@ -72,6 +72,13 @@ By default, Tailscale makes each device log in again after about six months. A s
 
 **login.tailscale.com/admin/machines** → the **⋯** next to `homelab` → **Disable key expiry**
 
+**What you should see:** an **Expiry disabled** label under `homelab`.
+
+![Tailscale's Machines page: homelab shows "Expiry disabled", the PC doesn't](../screenshots/tailscale-key-expiry.png)
+
+> [!TIP]
+> Do this for the Pi only. On your PC, leave key expiry on: if the PC is ever lost or stolen, its access runs out by itself.
+
 ## 5. Let your Tailscale devices through the firewall
 
 **On the Pi:**
