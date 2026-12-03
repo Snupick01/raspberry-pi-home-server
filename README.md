@@ -5,7 +5,7 @@
 ![Raspberry Pi 5](https://img.shields.io/badge/Raspberry%20Pi-5-C51A4A?logo=raspberrypi&logoColor=white)
 ![Debian 13](https://img.shields.io/badge/Debian-13%20trixie-A81D33?logo=debian&logoColor=white)
 ![Made on Windows](https://img.shields.io/badge/guide%20for-Windows%20PC-0078D4)
-![Status](https://img.shields.io/badge/status-in%20progress-yellow)
+![Status](https://img.shields.io/badge/status-all%2010%20steps%20tested-brightgreen)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 Every step has been tested on a real Raspberry Pi 5. Each one tells you what to type, where to type it, and **what you should see**, so you always know whether it worked.
@@ -52,9 +52,9 @@ flowchart LR
 | 7 | [Remote access with Tailscale](docs/07-tailscale.md) | 20 min | ✅ |
 | 8 | [Docker and a monitoring dashboard](docs/08-docker-monitoring.md) | 1 h | ✅ |
 | 9 | [Keep your setup on GitHub](docs/09-github.md) | 20 min | ✅ |
-| 10 | Health check and backups | 1 h | ⏳ |
+| 10 | [Health check and backups](docs/10-health-and-backups.md) | 1 h | ✅ |
 
-✅ tested and written up · ⏳ coming next
+✅ tested on a real Pi and written up
 
 **Stuck?** See **[Troubleshooting](docs/troubleshooting.md)**: common errors and how to fix them.
 

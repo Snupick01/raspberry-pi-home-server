@@ -3,7 +3,7 @@
 Common errors you may meet in this guide, and how to fix them. If yours isn't here, the error message's **last line** usually says what went wrong.
 
 **Jump to:**
-[SSH key](#creating-the-ssh-key) · [Writing the card](#writing-the-card) · [Logging in](#logging-in) · [Tailscale and the dashboard](#tailscale-and-the-dashboard) · [Typing commands](#typing-commands)
+[SSH key](#creating-the-ssh-key) · [Writing the card](#writing-the-card) · [Logging in](#logging-in) · [Tailscale and the dashboard](#tailscale-and-the-dashboard) · [Backups](#backups) · [Typing commands](#typing-commands)
 
 ---
 
@@ -102,7 +102,28 @@ Expected the first time you run `tailscale serve`. Open the link it prints, keep
 
 The bot can only see your chat after you've written to it. Open your bot in Telegram, press **Start** or send `hi`, then click **Auto Get** again. As a fallback, **@userinfobot** in Telegram tells you your Id; paste that number.
 
+## Backups
+
+### Uptime Kuma shows its first-time setup page, and the monitors are gone
+
+Its `data` folder was deleted or emptied, for example by undoing a restore test after `data.before-restore` was already deleted. **Don't fill in the setup page.** Put the data back from your newest backup, **on the Pi**:
+
+```bash
+cd ~/uptime-kuma
+latest=$(ls ~/backups/homelab-*.tar.gz | tail -n 1) && echo "$latest"
+sudo docker compose stop
+sudo rm -r data
+sudo tar -xzf "$latest" -C / "home/$USER/uptime-kuma/data"
+sudo docker compose start
+```
+
+Refresh the dashboard and log in again if asked. Everything up to the time of that backup is back.
+
 ## Typing commands
+
+### `-bash: syntax error near unexpected token '('`
+
+A line from a **"What you should see"** box was pasted as a command. Those boxes show what the Pi prints, not what to type. Nothing has changed; carry on with the next command.
 
 ### `grep : The term 'grep' is not recognized` / `-bash: Get-Service: command not found`
 

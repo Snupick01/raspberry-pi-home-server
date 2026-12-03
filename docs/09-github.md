@@ -137,4 +137,4 @@ Saving changes **from** the Pi (`git add`, `git commit`, `git push`) comes in St
 
 ---
 
-[← Step 8](08-docker-monitoring.md) · [Overview](../README.md) · **Next: Step 10 · Health check and backups** (coming soon)
+[← Step 8](08-docker-monitoring.md) · [Overview](../README.md) · **Next: [Step 10 · Health check and backups →](10-health-and-backups.md)**
