@@ -12,6 +12,14 @@ Each step says whether a command runs on your PC or on the Pi, and shows the out
 
 ---
 
+## Why run a home server?
+
+- Get a Telegram message when your home internet or router goes down. This guide sets that up.
+- Run your own bots, scripts and scheduled jobs around the clock, without leaving your PC switched on.
+- Host apps for your household with Docker, the same way as the dashboard in Step 8: for example an ad blocker for every device (Pi-hole), a password manager (Vaultwarden) or smart-home control (Home Assistant).
+- Reach your home network from anywhere through Tailscale.
+- Learn Linux, networking and Docker on a real machine. If you break something, write the card again and start over.
+
 ## What you'll build
 
 - Raspberry Pi OS Lite (64-bit), Debian 13 "trixie" without a desktop, set up from the PC
