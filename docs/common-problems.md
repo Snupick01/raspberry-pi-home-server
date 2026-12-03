@@ -84,6 +84,10 @@ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
 
 If the `SHA256:…` matches what your PC shows, type `yes`. If it doesn't match, type `no` and find out what is answering at that address.
 
+### `Could not resolve hostname homelab-remote`
+
+The short name isn't in your SSH settings yet, so ssh tried to look it up as a real address. On your PC, check with `Get-Content $env:USERPROFILE\.ssh\config`. If the `Host homelab-remote` block is missing, add it as in [Step 7](07-tailscale.md#6-a-name-for-logging-in-remotely). Make sure you run that line in PowerShell on the PC, not on the Pi.
+
 ### `Could not resolve hostname homelab.local`
 
 The Pi isn't on the network yet (for example, it is still restarting), or your network doesn't pass on `.local` names. Wait two minutes and try again. Otherwise, use the Pi's address from your router's device list: `ssh alex@192.168.1.50`.

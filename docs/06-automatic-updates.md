@@ -96,4 +96,4 @@ The restart closes your connection (`client_loop: send disconnect: Connection re
 
 ---
 
-[← Step 5](05-firewall.md) · [Overview](../README.md) · **Next: Step 7 · Remote access with Tailscale** (coming soon)
+[← Step 5](05-firewall.md) · [Overview](../README.md) · **Next: [Step 7 · Remote access with Tailscale →](07-tailscale.md)**
