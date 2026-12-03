@@ -19,11 +19,11 @@ flowchart LR
 
 ## 1. Create a Tailscale account
 
-Go to **tailscale.com** → *Get started* and sign in with GitHub, Google or Microsoft.
+Go to [tailscale.com](https://tailscale.com) → *Get started* and sign in with GitHub, Google or Microsoft.
 
 ## 2. Install Tailscale on your PC
 
-Download **Tailscale for Windows** from **tailscale.com/download**, install it, and sign in with the **same account**. A Tailscale icon appears next to the clock.
+Download **Tailscale for Windows** from [tailscale.com/download](https://tailscale.com/download), install it, and sign in with the **same account**. A Tailscale icon appears next to the clock.
 
 ## 3. Install Tailscale on the Pi
 
@@ -64,13 +64,13 @@ tailscale status
 **What you should see:** `homelab` and your PC, each with a `100.x.y.z` address.
 
 > [!CAUTION]
-> Keep your Tailscale addresses, your network name (it ends in `.ts.net`) and the login link out of GitHub and screenshots.
+> Keep your Tailscale addresses, your tailnet name (Tailscale's name for your private network; it ends in `.ts.net`) and the login link out of GitHub, screenshots and chats. The same goes for every password, token and private URL later in this guide.
 
 ## 4. Turn off key expiry for the Pi
 
 By default, Tailscale makes each device log in again after about six months. A server should stay connected, so:
 
-**login.tailscale.com/admin/machines** → the **⋯** next to `homelab` → **Disable key expiry**
+[login.tailscale.com/admin/machines](https://login.tailscale.com/admin/machines) → the **⋯** next to `homelab` → **Disable key expiry**
 
 **What you should see:** an **Expiry disabled** label under `homelab`.
 
@@ -99,9 +99,9 @@ Anywhere (v6) on tailscale0 ALLOW IN    Anywhere (v6)              # Tailscale (
 
 ## 6. A name for logging in remotely
 
-`ssh homelab` (from [Step 3](03-first-login.md#8-make-logging-in-quicker-optional)) uses your home network. Add a second name that goes through Tailscale.
+`ssh homelab` (from [Step 3](03-first-login.md#8-make-logging-in-quicker)) uses your home network. Add a second name that goes through Tailscale.
 
-**On your PC (PowerShell).** This is one line; replace `alex` with your username:
+**On your PC (PowerShell).** Type `exit` first if you're still on the Pi. This is one line; replace `alex` with your username:
 
 ```powershell
 Add-Content -Path $env:USERPROFILE\.ssh\config -Value "`nHost homelab-remote`n    HostName homelab`n    User alex"
@@ -140,7 +140,7 @@ This host key is known by the following other names/addresses:
     C:\Users\you/.ssh/known_hosts:1: homelab.local
 ```
 
-That's expected. It's the same Pi (ssh recognises its key from `homelab.local`), reached by a new route. Type `yes`.
+It's the same Pi (ssh recognises its key from `homelab.local`), reached through Tailscale. Type `yes`.
 
 **The real test:** connect your PC to your **phone's hotspot**, so you're outside your home network, and run `ssh homelab-remote` again. If it logs you in, you can reach the Pi from anywhere.
 
@@ -151,8 +151,8 @@ That's expected. It's the same Pi (ssh recognises its key from `homelab.local`),
 |---|---|---|
 | **Raspberry Pi Connect** (Raspberry Pi's own service) | The easiest: a terminal for the Pi in your web browser | Terminal only; it can't open the dashboard from Step 8 |
 | **Chrome Remote Desktop or Windows Remote Desktop to your home PC**, then `ssh homelab` from there | If you already use remote desktop | Your PC must stay switched on |
-| ❌ **A desktop on the Pi** for remote desktop | — | Lite has no desktop. Adding one costs memory and adds software to keep updated. |
-| ❌ **Opening port 22 on your router** | — | Puts your SSH on the internet, where bots try to log in all day |
+| **A desktop on the Pi** for remote desktop | Not recommended | Lite has no desktop. Adding one costs memory and adds software to keep updated. |
+| **Opening port 22 on your router** | Not recommended | Puts your SSH on the internet, where bots try to log in all day |
 
 </details>
 

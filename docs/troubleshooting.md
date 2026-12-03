@@ -32,7 +32,7 @@ You pasted a command while `ssh-keygen` was still waiting for an answer, so it t
 
 While Imager writes the card, or right after, Windows may say *"You need to format the disk"*, *"You do not have sufficient rights to perform this operation"* or *"Windows can't format G"*.
 
-**Fix:** click **Cancel** or **Close** every time, and let Imager finish. Windows can't read the Linux part of the card, so it offers to format it. Formatting would erase what Imager just wrote.
+**Fix:** click **Cancel**, **Close** or **OK** (never **Format disk**), and let Imager finish. Windows can't read the Linux part of the card, so it offers to format it. Formatting would erase what Imager just wrote.
 
 ## Logging in
 
@@ -100,7 +100,7 @@ Expected the first time you run `tailscale serve`. Open the link it prints, keep
 
 ### Uptime Kuma's **Auto Get** finds no Chat ID
 
-The bot can only see your chat after you've written to it. Open your bot in Telegram, press **Start** or send `hi`, then click **Auto Get** again. As a fallback, **@userinfobot** in Telegram tells you your Id; paste that number.
+The bot can only see your chat after you've written to it. Open your bot in Telegram, press **Start** or send `hi`, then click **Auto Get** again. As a fallback, **@userinfobot** in Telegram tells you your ID; paste that number.
 
 ## Backups
 

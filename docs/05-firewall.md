@@ -8,11 +8,9 @@
 
 ## What a firewall does
 
-A firewall is a guard at the Pi's door. It looks at every connection that tries to come **in** and lets it through only if it matches one of your rules. Everything else is dropped.
+A firewall checks every connection that tries to come **in** and lets it through only if it matches one of your rules. Everything else is dropped.
 
-- **Ports are numbered doors.** Each service listens at its own door: SSH at door **22**.
-- **Your router already keeps the internet out.** The Pi's firewall protects it from everything else: other devices on your Wi-Fi (phones, TVs, guests' laptops) and any service you install later and forget about.
-- **The rule of thumb:** close every door, then open only what you need, only for who needs it.
+Each service on the Pi listens on a numbered **port**; SSH uses port 22. Your router already keeps the internet out, so the Pi's firewall is for everything else: other devices on your Wi-Fi, such as phones, TVs and guests' laptops, and any service you install later and forget about. The plan is to block everything coming in, then allow SSH from your home network only.
 
 The tool is **ufw** ("Uncomplicated Firewall"), an easy front end to the firewall built into Linux. You installed it in [Step 3](03-first-login.md).
 
@@ -26,14 +24,14 @@ You found your home network in [Step 3](03-first-login.md#7-find-your-home-netwo
 echo $SSH_CLIENT
 ```
 
-**What you should see:** your PC's address first, e.g. `192.168.1.23 51234 22`. It must start with the same three numbers as your home network (`192.168.1.` in this example).
+**What you should see:** your PC's address first, e.g. `192.168.1.23 51234 22`. It must start with the same three numbers as your home network (`192.168.1.` in this example). If it starts with `fe80:` instead, your PC came in over IPv6 inside your home network. That's fine: the second SSH rule below covers it.
 
 > [!CAUTION]
 > If it doesn't match, **stop here**. The rule below would lock your PC out.
 
 ## 2. Write the rules and switch it on
 
-Run these one at a time. Replace `192.168.1.0/24` with **your** home network.
+Run these one at a time, in this order. Replace `192.168.1.0/24` with **your** home network. The SSH rules have to be in place before `enable`, or switching the firewall on would cut you off.
 
 ```bash
 sudo ufw default deny incoming
@@ -45,25 +43,26 @@ sudo ufw enable
 
 | Command | In plain words |
 |---|---|
-| `default deny incoming` | Close every door. Nobody may start a connection *to* the Pi. |
+| `default deny incoming` | Block everything coming in. Nobody may start a connection *to* the Pi. |
 | `default allow outgoing` | The Pi may still go out, for updates or GitHub. Replies to its own requests come back in automatically. |
 | `allow from 192.168.1.0/24 … port 22` | One exception: SSH, but only from devices on your home network. `/24` means every address that starts with the same three numbers. |
 | `allow from fe80::/10 … port 22` | The same exception for IPv6 addresses that only exist inside your home network. Windows sometimes reaches `homelab.local` this way, and this rule stops that from locking you out. |
-| `enable` | Switch the guard on, now and after every restart. |
+| `enable` | Switch the firewall on, now and after every restart. |
 
 `enable` warns `Command may disrupt existing ssh connections. Proceed with operation (y|n)?`. Type `y`.
 
 **What you should see:**
 
 ```
+Default incoming policy changed to 'deny'
+(be sure to update your rules accordingly)
+Default outgoing policy changed to 'allow'
+(be sure to update your rules accordingly)
 Rules updated
 Rules updated (v6)
 Command may disrupt existing ssh connections. Proceed with operation (y|n)? y
 Firewall is active and enabled on system startup
 ```
-
-> [!IMPORTANT]
-> **The order matters.** The SSH rule is added *before* `enable`. If the firewall were switched on first, it would close door 22 too, and you'd be cut off.
 
 ## 3. Check the rules
 
@@ -86,7 +85,7 @@ To                         Action      From
 ```
 
 - `Logging: on (low)` means blocked attempts are written to the system log.
-- `disabled (routed)` means the Pi doesn't pass traffic on to other devices. That's right for a home server.
+- `disabled (routed)` means the Pi doesn't pass traffic on to other devices.
 
 ## 4. Test from your PC
 
@@ -110,11 +109,6 @@ sudo ufw disable
 Then check your home network with `ip -br a` and start this step again.
 
 </details>
-
-> [!NOTE]
-> **Coming up:**
-> - **Step 7** opens SSH to your own Tailscale devices too, so you can log in from anywhere without opening anything on your router.
-> - **Step 8** deals with a Docker quirk: Docker can publish ports *around* ufw, so the dashboard will be bound to the Pi itself only.
 
 ## ✅ Check
 

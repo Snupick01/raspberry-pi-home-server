@@ -2,13 +2,13 @@
 
 **Time:** 1 hour · **Where:** the Pi, your browser and Telegram
 
-**Goal:** run **Uptime Kuma**, a dashboard that checks every minute whether your router, the internet and a website are up, and sends you a **Telegram message** when something goes down.
+**Goal:** run Uptime Kuma, a dashboard that checks every minute whether your router, the internet and a website are up, and sends you a Telegram message when something goes down.
 
 ---
 
 ## What Docker is
 
-Docker runs programs in **containers**. A container is a sealed box with the program and everything it needs, kept separate from the rest of the system. Installing, updating or removing a program is one command, and it can't make a mess of the Pi. Most companies run their software this way.
+Docker runs programs in **containers**: each one holds a program and everything it needs, kept apart from the rest of the system. Updating or removing the program later doesn't touch anything else on the Pi.
 
 ## 1. Install Docker
 
@@ -51,7 +51,7 @@ This message shows that your installation appears to be working correctly.
 
 ## 2. Describe the dashboard in a compose file
 
-A **compose file** says which program to run and how. Make a folder and write the file (one line, as in Step 4):
+A **compose file** says which program to run and how. Make a folder and write the file. The long `printf` line writes the whole file at once, as in Step 4:
 
 ```bash
 mkdir -p ~/uptime-kuma && cd ~/uptime-kuma
@@ -76,13 +76,13 @@ services:
 It says:
 - run Uptime Kuma, version 2;
 - start it again after a crash or a restart;
-- make it reachable on door 3001, **only from the Pi itself**;
+- make it reachable on port 3001, only from the Pi itself;
 - keep its data in the `data` folder.
 
 A copy is in this repository: [uptime-kuma/compose.yaml](../uptime-kuma/compose.yaml).
 
 > [!IMPORTANT]
-> **Why `127.0.0.1`?** Docker opens its ports *around* the ufw firewall from [Step 5](05-firewall.md). Written as just `"3001:3001"`, the dashboard would be open to every device on your home network, whatever ufw says. With `127.0.0.1` it only answers on the Pi itself, and you reach it safely through Tailscale in section 4.
+> **Why `127.0.0.1`?** Docker opens its ports *around* the ufw firewall from [Step 5](05-firewall.md). Written as `"3001:3001"`, the dashboard would be open to every device on your home network, whatever ufw says. With `127.0.0.1` it only answers on the Pi itself, and you reach it safely through Tailscale in section 4.
 
 ## 3. Start it
 
@@ -91,7 +91,7 @@ sudo docker compose up -d
 sudo docker compose ps
 ```
 
-The first start downloads the program, which takes a few minutes. **What you should see** after about a minute:
+The first start downloads Uptime Kuma, which takes a few minutes. **What you should see** (times will differ; if it says `(health: starting)`, wait a minute and run the second line again):
 
 ```
 NAME          IMAGE                    …   STATUS                    PORTS
@@ -141,11 +141,11 @@ Serve started and running in the background.
 Open that address in your browser on the PC, with Tailscale switched on. If it asks which database to use, choose **SQLite**. Then create the **admin account** with a strong password, and save it in your password manager.
 
 > [!NOTE]
-> With HTTPS on, the device's `…ts.net` name is written to a public certificate log. That's normal for any HTTPS site, and nobody outside your Tailscale account can reach it. Still, keep the address out of GitHub and screenshots.
+> With HTTPS on, the device's `…ts.net` name is written to a public certificate log. That's normal for any HTTPS site, and nobody outside your Tailscale account can reach it.
 
 ## 5. Add the monitors
 
-Click **+ Add New Monitor**. You only need 3–4 fields; leave the rest as they are, then press **Save** at the bottom.
+Click **+ Add New Monitor** once for each row below. Fill in these four fields, leave the rest as they are, and press **Save** at the bottom.
 
 | Monitor Type | Friendly Name | URL / Hostname | Retries |
 |---|---|---|---|
@@ -177,15 +177,15 @@ The address after **`via`** is the router.
    - Open **@BotFather**, send `/newbot`, give it a name and a username ending in `bot`.
    - Copy the **token** it gives you.
 2. Open **your new bot** and press **Start**. It can only send you messages after you've written to it.
-3. **In Uptime Kuma:** avatar (top right) → **Settings** → **Notifications** → **Setup Notification**.
+3. **In Uptime Kuma:** avatar (top right) → **Settings** → **Notifications** → **Set Up Notification**.
    - **Notification Type:** Telegram
    - **Bot Token:** paste it
-   - **Chat ID:** click **Auto Get**. If nothing appears, send the bot another message and try again. As a fallback, **@userinfobot** in Telegram tells you your Id.
+   - **Chat ID:** click **Auto Get**. If nothing appears, send the bot another message and try again. As a fallback, **@userinfobot** in Telegram tells you your ID.
    - Tick **Default enabled** and **Apply on all existing monitors**
    - **Test**: a message arrives in Telegram. Then **Save**.
 
 > [!CAUTION]
-> **The bot token is a password.** Anyone who has it can send messages as your bot. It stays inside Uptime Kuma: never in GitHub, a screenshot or a chat.
+> **The bot token is a password.** Anyone who has it can send messages as your bot. Keep it only in Uptime Kuma.
 
 ## 7. Test a real alert
 

@@ -20,7 +20,7 @@
 
 You need a repository of your own that the Pi can save to. The easiest way is to **fork** this one: click **Fork** at the top right of this repository's page, then **Create fork**. It is copied to your account as `<your-username>/raspberry-pi-home-server`.
 
-## 2. A key just for this repository
+## 2. A key for this repository only
 
 The Pi needs a key to log in to GitHub. It gets its **own** key, which GitHub only accepts for this one repository: a **deploy key**. Your PC's key stays on your PC, and if the Pi were ever stolen, the thief could reach this repository and nothing else.
 
@@ -69,7 +69,7 @@ The authenticity of host 'github.com (140.82.…)' can't be established.
 ED25519 key fingerprint is SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU.
 ```
 
-Type `yes` only if the fingerprint is exactly the one above. GitHub publishes it on its page *GitHub's SSH key fingerprints*. **What you should see** next:
+Type `yes` only if the fingerprint is exactly the one above. GitHub publishes it on its [SSH key fingerprints page](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints). **What you should see** next:
 
 ```
 Hi <your-username>/raspberry-pi-home-server! You've successfully authenticated, but GitHub does not provide shell access.
@@ -104,10 +104,10 @@ cd ~/raspberry-pi-home-server && ls
 Cloning into '/home/alex/raspberry-pi-home-server'...
 …
 Resolving deltas: 100% (…), done.
-config  docs  LICENSE  README.md  screenshots  uptime-kuma
+config  docs  LICENSE  README.md  screenshots  scripts  uptime-kuma
 ```
 
-The prompt now ends in `~/raspberry-pi-home-server $`: the part after the colon is the folder you're in, and `~` is your home folder.
+The prompt now ends in `~/raspberry-pi-home-server $`, the folder you're in.
 
 ## 7. Get updates
 

@@ -2,7 +2,7 @@
 
 **Time:** 15 minutes · **Where:** the Pi, plus a test from your PC
 
-**Goal:** make sure only your key can log in. Passwords are switched off for SSH and nobody can log in as `root`. Imager already set up key login; this step writes it down explicitly and proves it works.
+**Goal:** make sure only your key can log in. Passwords are switched off for SSH and nobody can log in as `root`, the Pi's built-in administrator account. Imager already set up key login; this step writes it down explicitly and proves it works.
 
 ---
 
@@ -63,7 +63,7 @@ Open a **new** PowerShell window **on your PC**:
    ssh -o PubkeyAuthentication=no alex@homelab.local
    ```
 
-   **What you should see:** `Permission denied (publickey).` This is the result you want: without the key, there is no way in.
+   **What you should see:** `Permission denied (publickey).` Without the key, there is no way in.
 
 ## 4. Confirm the settings the Pi is really using
 

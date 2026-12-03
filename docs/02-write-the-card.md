@@ -11,7 +11,7 @@
 
 ## 1. Install Raspberry Pi Imager
 
-Download it from **raspberrypi.com/software**, install it and open it. These steps were written with **Imager v2.0.3**.
+Download it from [raspberrypi.com/software](https://www.raspberrypi.com/software/), install it and open it. These steps were written with **Imager v2.0.3**.
 
 ## 2. Choose the device, the system and the card
 
@@ -30,13 +30,13 @@ Imager then goes through the **Customisation** pages. Fill them in like this:
 |---|---|
 | **Hostname** | `homelab` (the Pi's name on your network) |
 | **Localisation** | Your time zone (for example *Europe/Prague*) and keyboard layout |
-| **User** | A username in **lowercase**, e.g. `alex`, and a strong password. You'll need the password for `sudo`, so save it in a password manager. |
+| **User** | A username in **lowercase**, e.g. `alex`, and a strong password. You'll need this password later for admin commands, so save it in a password manager. |
 | **Wi-Fi** | Optional if you use a cable, but a good backup. Leave **Hidden SSID** unticked unless your router hides its network name. If there's a country field, choose yours. |
 | **Remote access** | Turn on **Enable SSH** → choose **Use public key authentication** → paste the `ssh-ed25519 …` line from Step 1 (or click **Browse** and pick `id_ed25519.pub`) |
 | **Raspberry Pi Connect** | Leave it off |
 
 > [!IMPORTANT]
-> **On the Remote access page, check that it says "1 SSH key configured"** before you click Next. Click **SHOW** and check that the line ends the same way as your key.
+> **On the Remote access page, check that it says "1 SSH key configured"** before you click Next. Click **SHOW** and check that the line ends with `my-pc`, the name you gave the key in Step 1.
 >
 > ![Imager's SSH page showing "1 SSH key configured"](../screenshots/imager-ssh-key.png)
 
@@ -45,9 +45,9 @@ Imager then goes through the **Customisation** pages. Fill them in like this:
 Click through to **Writing** and confirm that the card will be erased. Imager writes the card and then checks it, which takes a few minutes.
 
 > [!CAUTION]
-> While Imager is writing, **Windows may offer to format the card**, or say it *can't* format it. Always click **Cancel** or **Close**. Windows can't read the Linux part of the card, and formatting would wipe it.
+> While Imager is writing, **Windows may offer to format the card**, or say it *can't* format it. Click **Cancel**, **Close** or **OK**, never **Format disk**. Windows can't read the Linux part of the card, and formatting would wipe it.
 >
-> ![Windows offering to format the card](../screenshots/windows-format-warning.png)
+> ![Windows saying it can't format the card](../screenshots/windows-format-warning.png)
 
 Wait until Imager says it is **done**.
 

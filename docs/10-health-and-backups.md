@@ -13,7 +13,7 @@
 | Every day at 03:30 | **Backup** | Stops Uptime Kuma for a few seconds and saves it, plus the settings from Steps 4–6, to `~/backups`. Keeps about a week. |
 | Every day at 09:00 | **Health check** | Checks the disk, services, firewall, Docker, the last backup and the Pi's temperature, then reports to Uptime Kuma |
 
-If the report lists a problem, or no report arrives for 25 hours, Uptime Kuma sends you a Telegram message, just like the monitors from Step 8.
+If the report lists a problem, or no report arrives for 25 hours, Uptime Kuma sends you a Telegram message, like the monitors from Step 8.
 
 Both scripts are in this repository: [scripts/](../scripts/).
 
@@ -76,9 +76,9 @@ etc/ufw/user.rules
 
 You'll make a change **after** the backup, restore the backup, and check that the change is gone.
 
-**1. In Uptime Kuma:** **+ Add New Monitor** → **HTTP(s)**, name `Restore test`, URL `https://example.com` → **Save**. You now have one more monitor than the backup knows about.
+**a. In Uptime Kuma:** **+ Add New Monitor** → **HTTP(s)**, name `Restore test`, URL `https://example.com` → **Save**. You now have one more monitor than the backup knows about.
 
-**2. On the Pi, one line at a time:**
+**b. On the Pi, one line at a time:**
 
 ```bash
 cd ~/uptime-kuma
@@ -100,10 +100,10 @@ sudo ls data
 
 **What you should see** after the last line: `db-config.json  docker-tls  kuma.db  screenshots  upload`
 
-**3. Refresh the dashboard.** `Restore test` is **gone**, and your other monitors are there with their history. The restore works.
+**c. Refresh the dashboard.** `Restore test` is **gone**, and your other monitors are there with their history.
 
 > [!CAUTION]
-> **If the dashboard looks wrong at this point,** put the data you moved aside back, and don't do part 4:
+> **If the dashboard looks wrong at this point,** put back the data you moved aside, and keep `data.before-restore`:
 >
 > ```bash
 > sudo docker compose stop
@@ -111,9 +111,9 @@ sudo ls data
 > sudo docker compose start
 > ```
 >
-> This only works **before** part 4. After part 4, the backup is your only copy, so restore from it again as in part 2 (skip the `mv` line).
+> Once `data.before-restore` is deleted, the backup is your only copy. To restore it then, follow [Troubleshooting → Uptime Kuma shows its first-time setup page](troubleshooting.md#uptime-kuma-shows-its-first-time-setup-page-and-the-monitors-are-gone).
 
-**4. Only when the dashboard looks right,** delete the data you moved aside:
+**d. Only when the dashboard looks right,** delete the data you moved aside:
 
 ```bash
 sudo rm -r data.before-restore
@@ -169,7 +169,7 @@ Result: All OK
 Click the **copy button** next to the **Push URL**, then **Save**.
 
 > [!CAUTION]
-> The push URL works like a password: anyone who has it can send fake reports. Keep it out of GitHub, screenshots and chats.
+> The push URL works like a password: anyone who has it can send fake reports. Keep it private, like the bot token.
 
 **On the Pi**, save the URL where only root can read it:
 
@@ -203,6 +203,8 @@ Sent to Uptime Kuma: up
 timedatectl | grep "Time zone"
 ```
 
+**What you should see:** your own zone, for example `Time zone: Europe/Prague (CET, +0100)`. It comes from the Localisation page in Step 2.
+
 Root's schedule should be empty so far (`no crontab for root`):
 
 ```bash
@@ -224,7 +226,7 @@ sudo crontab -l
 0 9 * * * /usr/local/sbin/homelab-health > /var/log/homelab-health.log 2>&1
 ```
 
-The first five fields are **minute, hour, day of month, month, weekday**, and `*` means "every". So `30 3 * * *` is 03:30 every day. The backup adds a line to its log each night; the health log always holds the latest report:
+The first five fields are **minute, hour, day of month, month, weekday**, and `*` means "every". So `30 3 * * *` is 03:30 every day. The backup adds a line to its log each night, and the health log holds the latest report. After the first run at 09:00, read it with:
 
 ```bash
 cat /var/log/homelab-health.log
@@ -254,7 +256,7 @@ git push
 
 ```
 To github.com:<your-username>/raspberry-pi-home-server.git
-   6fc6caf..5b51092  main -> main
+   1a2b3c4..5d6e7f8  main -> main
 ```
 
 On GitHub, the change appears at the top of the repository, under your name.
@@ -271,8 +273,8 @@ On GitHub, the change appears at the top of the repository, under your name.
 > [!NOTE]
 > **What this doesn't cover.** The backups are on the same card as the system, so they protect you from mistakes and broken updates, not from a dead card: now and then, copy the newest one to your PC. And Uptime Kuma runs on the Pi itself, so if the whole Pi is off, there's nothing left to send you a message.
 
+This is the last step. If something stops working later, start with [Troubleshooting](troubleshooting.md).
+
 ---
 
 [← Step 9](09-github.md) · [Overview](../README.md)
-
-**That's the last step.** Your Pi is locked down, reachable from anywhere, watched, and backed up.

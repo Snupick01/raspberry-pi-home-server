@@ -2,7 +2,7 @@
 
 **Time:** 30 minutes · **Where:** your PC, then the Pi
 
-**Goal:** log into the Pi from your PC, update it, install the tools used in this guide, and check that the Pi is healthy. At the end, make logging in a one-word command.
+**Goal:** log into the Pi from your PC, update it, install the tools used in this guide, and check that the Pi is healthy. At the end, shorten the login to `ssh homelab`.
 
 ---
 
@@ -46,7 +46,7 @@ cat /etc/os-release
 sudo apt update && sudo apt full-upgrade -y
 ```
 
-- `sudo` runs a command as administrator. It asks for **the password you set in Imager**, not your key passphrase. Nothing appears while you type, which is normal.
+- `sudo` runs a command as administrator. If it asks for a password, type **the password you set in Imager**, not your key passphrase. Nothing appears while you type.
 - The first update takes 5–15 minutes.
 - If a blue screen asks about a configuration file, press **Enter** to keep the default.
 
@@ -62,7 +62,7 @@ sudo apt install -y git curl nano htop ufw fastfetch unattended-upgrades apt-lis
 sudo reboot
 ```
 
-The connection closes. Wait a minute, then log in again with `ssh alex@homelab.local`.
+The connection closes. Wait two minutes, then log in again with `ssh alex@homelab.local`.
 
 ## 6. Check that the Pi is healthy
 
@@ -76,7 +76,7 @@ fastfetch
 
 | Command | Good result | What it means |
 |---|---|---|
-| `vcgencmd measure_temp` | under about 60 °C at rest (for example 47.7 °C) | Cooling is fine |
+| `vcgencmd measure_temp` | under about 60 at rest, for example `temp=47.7'C` | Cooling is fine |
 | `vcgencmd get_throttled` | `throttled=0x0` | The Pi has never been slowed down by heat or a weak power supply |
 | `fastfetch` | `OS: Debian GNU/Linux 13 (trixie) aarch64`, `Host: Raspberry Pi 5` | A summary of the system |
 
@@ -88,22 +88,20 @@ You'll need this for the firewall in Step 5.
 ip -br a
 ```
 
-Look for the line that has an address:
-- `eth0` = the cable;
-- `wlan0` = Wi-Fi.
+Look for the line that has an address: `eth0` is the cable, `wlan0` is Wi-Fi. **What you should see** (your numbers will differ):
+
+```
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+eth0             UP             192.168.1.50/24 fe80::…/64
+wlan0            DOWN
+```
 
 An address like `192.168.1.50/24` means your home network is `192.168.1.0/24`: the same numbers, with the last one replaced by `0`.
-
-This shows the address of the PC you're logging in from, which should be on the same network:
-
-```bash
-echo $SSH_CLIENT
-```
 
 > [!NOTE]
 > If you plugged in a cable but only `wlan0` has an address, the Pi is on Wi-Fi. That works, but a cable is more reliable for a server.
 
-## 8. Make logging in quicker (optional)
+## 8. Make logging in quicker
 
 Typing the passphrase every time gets old. Windows can remember your key for you, and a short name saves typing the address.
 
@@ -130,7 +128,7 @@ Typing the passphrase every time gets old. Windows can remember your key for you
    Add-Content -Path $env:USERPROFILE\.ssh\config -Value "Host homelab`n    HostName homelab.local`n    User alex"
    ```
 
-From now on, logging in is just:
+From now on, you log in with:
 
 ```powershell
 ssh homelab
@@ -144,7 +142,7 @@ ssh homelab
 - [ ] `cat /etc/os-release` shows Debian 13 (trixie)
 - [ ] `vcgencmd get_throttled` shows `throttled=0x0`
 - [ ] You know your home network, e.g. `192.168.1.0/24`
-- [ ] Optional: `ssh homelab` logs you in without a passphrase
+- [ ] `ssh homelab` logs you in without a passphrase
 
 ---
 

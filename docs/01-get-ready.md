@@ -13,10 +13,9 @@
 - A **microSD card**, 32 GB or more, and a card reader for your PC
 - A **network cable** to your router (best), or your Wi-Fi name and password
 
-> [!WARNING]
-> Writing the system **erases the whole card**. If the Pi's card already holds a project you want to keep, use a different card.
+Writing the system erases the whole card. If the card holds anything you want to keep, use a different one.
 
-The Pi 5 has Wi-Fi and Bluetooth built in, so you don't need a USB Wi-Fi stick.
+The Pi 5 has Wi-Fi built in, so you don't need a USB Wi-Fi stick.
 
 ## 2. Create your SSH key (on your PC)
 
@@ -37,7 +36,7 @@ It asks three questions. Answer them like this:
 
 | It asks | You do |
 |---|---|
-| `Enter file in which to save the key` | Just press **Enter**. This saves the key in the normal place. |
+| `Enter file in which to save the key` | Press **Enter**. This saves the key in the normal place. |
 | `Enter passphrase` | Type a **new passphrase** and press Enter. Nothing appears while you type, which is normal. |
 | `Enter same passphrase again` | Type it again |
 

@@ -49,7 +49,7 @@ sudo unattended-upgrade --dry-run --debug 2>&1 | tail -n 15
 upgrade result: True No packages found that can be upgraded unattended and no pending auto-removals
 ```
 
-That's correct. You installed everything in Step 3, so there's nothing to do yet.
+You installed everything in Step 3, so there's nothing to do yet.
 
 > [!NOTE]
 > The long `Applying pin -32768 …` lines are normal. They show it **skipping** everything except Debian's security updates. It installs only those by itself, which is the safe choice.
@@ -79,13 +79,13 @@ Both run every day at a slightly random time, so millions of computers don't all
 ## 5. The monthly update (by hand)
 
 > [!IMPORTANT]
-> Automatic updates cover **Debian's security updates**. The Pi's **own kernel and firmware** come from the Raspberry Pi repository, so once a month update everything by hand and restart:
+> Automatic updates cover **Debian's security updates**. The Pi's **own kernel and firmware** come from the Raspberry Pi repository, so update everything by hand once a month and restart. Put a monthly reminder in your calendar now:
 >
 > ```bash
 > sudo apt update && sudo apt full-upgrade -y && sudo reboot
 > ```
 
-The restart closes your connection (`client_loop: send disconnect: Connection reset`). **Wait 2 minutes** before logging in again. If you try too early, you'll get `Could not resolve hostname`, because the Pi hasn't announced its name on the network yet.
+The restart closes your connection (`client_loop: send disconnect: Connection reset`). Wait two minutes before logging in again. If you try too early, you'll get `Could not resolve hostname`, because the Pi hasn't announced its name on the network yet.
 
 ## ✅ Check
 
