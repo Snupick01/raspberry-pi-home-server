@@ -20,7 +20,7 @@ Every step has been tested on a real Raspberry Pi 5. Each one tells you what to 
 - **Automatic security updates**
 - **Remote access from anywhere** through Tailscale, without opening ports on your router
 - **Docker with Uptime Kuma**, a monitoring dashboard that sends alerts to Telegram
-- **A weekly health check and nightly backups,** with a restore that is actually tested
+- **Nightly backups and a daily health check,** with Telegram alerts and a restore that is actually tested
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,8 @@ flowchart LR
       FW[ufw firewall] --> SSH[OpenSSH]
       D[Docker] --> UK[Uptime Kuma<br/>dashboard]
       CRON[cron] --> B[nightly backup]
-      CRON --> H[weekly health check]
+      CRON --> H[daily health check]
+    H -- report --> UK
       UU[automatic security updates]
     end
     UK -- alerts --> TG([Telegram])
@@ -50,8 +51,8 @@ flowchart LR
 | 6 | [Automatic security updates](docs/06-automatic-updates.md) | 10 min | ✅ |
 | 7 | [Remote access with Tailscale](docs/07-tailscale.md) | 20 min | ✅ |
 | 8 | [Docker and a monitoring dashboard](docs/08-docker-monitoring.md) | 1 h | ✅ |
-| 9 | Keep your setup on GitHub | 20 min | ⏳ |
-| 10 | Health check and backups | 45 min | ⏳ |
+| 9 | [Keep your setup on GitHub](docs/09-github.md) | 20 min | ✅ |
+| 10 | Health check and backups | 1 h | ⏳ |
 
 ✅ tested and written up · ⏳ coming next
 
@@ -80,6 +81,7 @@ flowchart LR
 
 - In this guide the user on the Pi is called **`alex`** and the Pi is called **`homelab`**. Use your own username wherever you see `alex`.
 - Copy each command exactly, one box at a time, and compare what you see with **"What you should see"**.
+- The part after the colon is the folder you're in: `alex@homelab:~/uptime-kuma $` is the `uptime-kuma` folder, and `~` is your home folder.
 - In the terminal, **Ctrl+C stops** a command, the **up arrow** brings back the last one, and **Tab** completes names.
 
 ## About this guide
