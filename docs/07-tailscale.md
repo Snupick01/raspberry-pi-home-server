@@ -158,4 +158,4 @@ That's expected. It's the same Pi (ssh recognises its key from `homelab.local`),
 
 ---
 
-[← Step 6](06-automatic-updates.md) · [Overview](../README.md) · **Next: Step 8 · Docker and a monitoring dashboard** (coming soon)
+[← Step 6](06-automatic-updates.md) · [Overview](../README.md) · **Next: [Step 8 · Docker and a monitoring dashboard →](08-docker-monitoring.md)**

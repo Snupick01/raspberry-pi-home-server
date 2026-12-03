@@ -92,6 +92,16 @@ The short name isn't in your SSH settings yet, so ssh tried to look it up as a r
 
 The Pi isn't on the network yet (for example, it is still restarting), or your network doesn't pass on `.local` names. Wait two minutes and try again. Otherwise, use the Pi's address from your router's device list: `ssh alex@192.168.1.50`.
 
+## Tailscale and the dashboard
+
+### `Serve is not enabled on your tailnet`
+
+Expected the first time you run `tailscale serve`. Open the link it prints, keep **HTTPS certificates** ticked, **untick Tailscale Funnel** (Funnel would make the dashboard public), click **Enable HTTPS**, and run the command again.
+
+### Uptime Kuma's **Auto Get** finds no Chat ID
+
+The bot can only see your chat after you've written to it. Open your bot in Telegram, press **Start** or send `hi`, then click **Auto Get** again. As a fallback, **@userinfobot** in Telegram tells you your Id; paste that number.
+
 ## Typing commands
 
 ### `grep : The term 'grep' is not recognized` / `-bash: Get-Service: command not found`

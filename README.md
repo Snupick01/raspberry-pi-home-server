@@ -47,7 +47,7 @@ flowchart LR
 | 5 | [Firewall](docs/05-firewall.md) | 15 min | ✅ |
 | 6 | [Automatic security updates](docs/06-automatic-updates.md) | 10 min | ✅ |
 | 7 | [Remote access with Tailscale](docs/07-tailscale.md) | 20 min | ✅ |
-| 8 | Docker and a monitoring dashboard | 1 h | ⏳ |
+| 8 | [Docker and a monitoring dashboard](docs/08-docker-monitoring.md) | 1 h | ✅ |
 | 9 | Health check and backups | 45 min | ⏳ |
 | 10 | Keep your setup on GitHub | 20 min | ⏳ |
 

@@ -1,0 +1,13 @@
+# Uptime Kuma: checks that the router, the internet and a website are up,
+# and sends a Telegram message when something goes down.
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      # Only reachable from the Pi itself. Docker would otherwise publish the
+      # port around the ufw firewall; the dashboard is reached through Tailscale.
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - ./data:/app/data
