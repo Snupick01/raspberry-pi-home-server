@@ -1,0 +1,3 @@
+# Raspberry Pi home server (Step 10)
+30 3 * * * /usr/local/sbin/homelab-backup >> /var/log/homelab-backup.log 2>&1
+0 9 * * * /usr/local/sbin/homelab-health > /var/log/homelab-health.log 2>&1
