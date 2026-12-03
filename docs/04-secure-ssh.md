@@ -30,7 +30,7 @@ PermitRootLogin no
 ```
 
 > [!TIP]
-> **Why not edit the file in nano?** You can, but in my case pasting several lines into nano joined them into one line. The Pi then treated the whole line as a comment, because it starts with `#`. The `printf` command above avoids that. Note that the folder is `sshd_config.d`, with an **underscore**.
+> **Why not edit the file in nano?** You can, but pasting several lines into nano can join them into one line. The Pi then treats the whole line as a comment, because it starts with `#`. The `printf` command above avoids that. Note that the folder is `sshd_config.d`, with an **underscore**.
 
 ## 2. Check and apply
 
@@ -55,7 +55,7 @@ Open a **new** PowerShell window **on your PC**:
 
    It should log you in as before. Type `exit` to come back to the PC.
 
-   If it asks `The authenticity of host … can't be established`, check the fingerprint first. See [Common problems](common-problems.md#ssh-asks-about-the-authenticity-of-host-again).
+   If it asks `The authenticity of host … can't be established`, check the fingerprint first. See [Troubleshooting](troubleshooting.md#ssh-asks-about-the-authenticity-of-host-again).
 
 2. Check that passwords are refused:
 

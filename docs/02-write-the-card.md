@@ -29,7 +29,7 @@ Imager then goes through the **Customisation** pages. Fill them in like this:
 | Page | What to enter |
 |---|---|
 | **Hostname** | `homelab` (the Pi's name on your network) |
-| **Localisation** | Your time zone (mine is *Europe/Prague*) and keyboard layout |
+| **Localisation** | Your time zone (for example *Europe/Prague*) and keyboard layout |
 | **User** | A username in **lowercase**, e.g. `alex`, and a strong password. You'll need the password for `sudo`, so save it in a password manager. |
 | **Wi-Fi** | Optional if you use a cable, but a good backup. Leave **Hidden SSID** unticked unless your router hides its network name. If there's a country field, choose yours. |
 | **Remote access** | Turn on **Enable SSH** → choose **Use public key authentication** → paste the `ssh-ed25519 …` line from Step 1 (or click **Browse** and pick `id_ed25519.pub`) |

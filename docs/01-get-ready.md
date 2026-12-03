@@ -42,7 +42,7 @@ It asks three questions. Answer them like this:
 | `Enter same passphrase again` | Type it again |
 
 > [!CAUTION]
-> The **first** question is about the file name, not the passphrase. If you type your passphrase there, see [Common problems → the key file has the passphrase as its name](common-problems.md#the-key-file-has-the-passphrase-as-its-name).
+> The **first** question is about the file name, not the passphrase. If you type your passphrase there, see [Troubleshooting → the key file has the passphrase as its name](troubleshooting.md#the-key-file-has-the-passphrase-as-its-name).
 
 The passphrase protects the key if someone ever copies the file from your PC. Use one you don't use anywhere else. Step 3 shows how to make Windows remember it, so you don't have to type it every time.
 

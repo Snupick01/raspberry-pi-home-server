@@ -8,7 +8,7 @@
 ![Status](https://img.shields.io/badge/status-in%20progress-yellow)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-I built this server on my own Pi and wrote down every step as I went, including the mistakes I made and how I fixed them. **A step appears here only after it has worked on my Pi.**
+Every step has been tested on a real Raspberry Pi 5. Each one tells you what to type, where to type it, and **what you should see**, so you always know whether it worked.
 
 ---
 
@@ -55,15 +55,15 @@ flowchart LR
 
 ✅ tested and written up · ⏳ coming next
 
-**Stuck?** See **[Common problems](docs/common-problems.md)**. It lists every problem I ran into, with the fix.
+**Stuck?** See **[Troubleshooting](docs/troubleshooting.md)**: common errors and how to fix them.
 
 ## What you need
 
 | | |
 |---|---|
-| **Board** | Raspberry Pi 5 (any RAM size; mine has 8 GB) |
+| **Board** | Raspberry Pi 5 (any RAM size; tested with 8 GB) |
 | **Power** | The official 27 W USB-C power supply. A phone charger is often too weak. |
-| **Storage** | A microSD card, 32 GB or more (mine is 64 GB), and a card reader for your PC |
+| **Storage** | A microSD card, 32 GB or more (tested with 64 GB), and a card reader for your PC |
 | **Network** | A network cable to your router is best. Wi-Fi also works. |
 | **Cooling** | Recommended, because the server runs all the time (Active Cooler or a case with a fan) |
 | **PC** | Windows 10 or 11. Mac notes are included where the steps differ. |
@@ -84,7 +84,7 @@ flowchart LR
 
 ## About this guide
 
-I planned the setup and drafted the steps with an AI assistant, then did every step myself on my own Raspberry Pi: typing the commands, checking the results and fixing what went wrong. Each page was written up from what actually happened. The repository contains no keys, passwords, tokens or addresses.
+Written by [Sergey Budnik](https://github.com/Snupick01). The setup was planned and the pages drafted with an AI assistant; every step was then carried out and checked on a real Raspberry Pi 5 before it was written up. The repository contains no keys, passwords, tokens or addresses.
 
 ## License
 

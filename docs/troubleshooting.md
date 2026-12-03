@@ -1,6 +1,6 @@
-# Common problems
+# Troubleshooting
 
-These are the problems I actually ran into while building the server, with what fixed them. If yours isn't here, the error message's **last line** usually says what went wrong.
+Common errors you may meet in this guide, and how to fix them. If yours isn't here, the error message's **last line** usually says what went wrong.
 
 **Jump to:**
 [SSH key](#creating-the-ssh-key) · [Writing the card](#writing-the-card) · [Logging in](#logging-in) · [Tailscale and the dashboard](#tailscale-and-the-dashboard) · [Typing commands](#typing-commands)
@@ -57,7 +57,7 @@ If it fails **without asking for your passphrase**, the Pi didn't accept the key
 3. **Check the username:** it must be exactly what you typed in Imager, in lowercase.
 4. **Wait longer:** on the first start, the Pi installs your key a few minutes after SSH is already answering.
 
-**What fixed it for me:** writing the card again in Imager with the same settings, checking that the SSH page said **1 SSH key configured**, and waiting a full 5 minutes before logging in.
+**What usually fixes it:** writing the card again in Imager with the same settings, checking that the SSH page said **1 SSH key configured**, and waiting a full 5 minutes before logging in.
 
 ### `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!` after rewriting the card
 
@@ -125,7 +125,7 @@ Some commands, such as `systemctl` and `journalctl`, show long output in a viewe
 
 ### nano joins pasted lines into one line
 
-When I pasted several lines into `nano`, they arrived as one long line. Either paste one line at a time, or write the file with a single `printf … | sudo tee …` command, as in [Step 4](04-secure-ssh.md).
+Pasting several lines into `nano` can join them into one long line. Either paste one line at a time, or write the file with a single `printf … | sudo tee …` command, as in [Step 4](04-secure-ssh.md).
 
 ### `Error writing …: No such file or directory` in nano
 

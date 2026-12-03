@@ -28,7 +28,7 @@ You are now **on the Pi**. Everything you type goes to the Pi until you type `ex
 > [!TIP]
 > If it says `Could not resolve hostname`, wait two minutes and try again. If it still fails, open your router's page (often `192.168.1.1` or `192.168.0.1`), find **homelab** in the list of connected devices, and use its address instead: `ssh alex@192.168.1.50`.
 
-If it says `Permission denied (publickey)`, see [Common problems](common-problems.md#permission-denied-publickey-on-the-first-login).
+If it says `Permission denied (publickey)`, see [Troubleshooting](troubleshooting.md#permission-denied-publickey-on-the-first-login).
 
 ## 2. Check the system
 
@@ -76,7 +76,7 @@ fastfetch
 
 | Command | Good result | What it means |
 |---|---|---|
-| `vcgencmd measure_temp` | under about 60 °C at rest (mine: 47.7 °C) | Cooling is fine |
+| `vcgencmd measure_temp` | under about 60 °C at rest (for example 47.7 °C) | Cooling is fine |
 | `vcgencmd get_throttled` | `throttled=0x0` | The Pi has never been slowed down by heat or a weak power supply |
 | `fastfetch` | `OS: Debian GNU/Linux 13 (trixie) aarch64`, `Host: Raspberry Pi 5` | A summary of the system |
 
