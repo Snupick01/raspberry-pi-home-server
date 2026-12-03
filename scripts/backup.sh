@@ -9,7 +9,7 @@ KEEP_DAYS=7
 USER_NAME=$(getent passwd 1000 | cut -d: -f1)   # the user made in Raspberry Pi Imager
 USER_HOME=$(getent passwd 1000 | cut -d: -f6)
 DEST="$USER_HOME/backups"
-FILE="$DEST/homelab-$(date +%F).tar.gz"
+FILE="$DEST/homelab-$(date +%F-%H%M).tar.gz"   # date and time, so a backup never overwrites another
 COMPOSE="$USER_HOME/uptime-kuma/compose.yaml"
 
 # What to back up (paths from /). Anything that doesn't exist is skipped.
