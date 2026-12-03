@@ -198,4 +198,4 @@ The address after **`via`** is the router.
 
 ---
 
-[← Step 7](07-tailscale.md) · [Overview](../README.md) · **Next: Step 9 · Health check and backups** (coming soon)
+[← Step 7](07-tailscale.md) · [Overview](../README.md) · **Next: Step 9 · Keep your setup on GitHub** (coming soon)
