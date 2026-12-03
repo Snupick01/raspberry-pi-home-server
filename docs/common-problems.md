@@ -3,7 +3,7 @@
 These are the problems I actually ran into while building the server, with what fixed them. If yours isn't here, the error message's **last line** usually says what went wrong.
 
 **Jump to:**
-[SSH key](#creating-the-ssh-key) · [Writing the card](#writing-the-card) · [Logging in](#logging-in) · [Typing commands](#typing-commands)
+[SSH key](#creating-the-ssh-key) · [Writing the card](#writing-the-card) · [Logging in](#logging-in) · [Tailscale and the dashboard](#tailscale-and-the-dashboard) · [Typing commands](#typing-commands)
 
 ---
 
