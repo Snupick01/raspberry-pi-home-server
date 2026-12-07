@@ -102,6 +102,67 @@ Expected the first time you run `tailscale serve`. Open the link it prints, keep
 
 The bot can only see your chat after you've written to it. Open your bot in Telegram, press **Start** or send `hi`, then click **Auto Get** again. As a fallback, **@userinfobot** in Telegram tells you your ID; paste that number.
 
+### The dashboard address doesn't open ("This site can't be reached")
+
+`https://homelab.<your-tailnet>.ts.net/` only works when **both** the device you're browsing on and the Pi are connected to Tailscale. The small code under the browser's message tells you where to look:
+
+| Code | What it means | Check |
+|---|---|---|
+| `DNS_PROBE_FINISHED_NXDOMAIN` | This device isn't on Tailscale | 1 |
+| `ERR_CONNECTION_TIMED_OUT` | The Pi is off, or its Tailscale isn't connected | 2 |
+| `ERR_CONNECTION_REFUSED` | The Pi is reachable, but the dashboard isn't being served | 3 |
+
+Start with your own device. Most of the time the problem is there, not on the Pi.
+
+**1. Your PC.** Click the Tailscale icon next to the clock: it should say **Connected**. Then, in PowerShell:
+
+```powershell
+tailscale status
+```
+
+If it prints this, the Windows app got stuck while starting, for example after the PC woke from sleep or after a Windows update:
+
+```
+# Health check:
+#     - Tailscale is starting. Please wait.
+
+unexpected state: NoState
+```
+
+Restart it in an **Admin** PowerShell (right-click **Start** → **Terminal (Admin)**):
+
+```powershell
+Restart-Service Tailscale
+```
+
+Wait 10 seconds and run `tailscale status` again. You should see your PC and `homelab`. If it still says it's starting, restart the PC. If it asks you to log in, click the Tailscale icon → **Log in** and use the same account as before.
+
+> If PowerShell says `'tailscale' is not recognized`, run `& "C:\Program Files\Tailscale\tailscale.exe" status` instead. On a phone, open the Tailscale app and switch it on.
+
+**2. The Pi.** If `homelab` shows as `offline` in the list, check its power and network cable. At home you can still log in without Tailscale, with `ssh homelab`. Then, **on the Pi**:
+
+```bash
+tailscale status
+```
+
+If it says Tailscale is starting or stopped, restart it:
+
+```bash
+sudo systemctl restart tailscaled
+sleep 10; tailscale status
+```
+
+If it prints a login link instead, run `sudo tailscale up`, open the link and sign in with the same account.
+
+**3. The dashboard.** **On the Pi**:
+
+```bash
+tailscale serve status
+cd ~/uptime-kuma && sudo docker compose ps
+```
+
+**What you should see:** `https://homelab.<your-tailnet>.ts.net/` with `proxy http://127.0.0.1:3001` under it, and `uptime-kuma` with `Up … (healthy)`. If `tailscale serve status` shows nothing, run `sudo tailscale serve --bg 3001` again ([Step 8](08-docker-monitoring.md)). If the container isn't running, start it with `sudo docker compose up -d`.
+
 ## Backups
 
 ### Uptime Kuma shows its first-time setup page, and the monitors are gone
