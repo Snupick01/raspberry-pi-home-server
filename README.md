@@ -6,6 +6,7 @@ A beginner's step-by-step guide to a small, secure home server on a Raspberry Pi
 ![Debian 13](https://img.shields.io/badge/Debian-13%20trixie-A81D33?logo=debian&logoColor=white)
 ![Made on Windows](https://img.shields.io/badge/guide%20for-Windows%20PC-0078D4)
 ![Status](https://img.shields.io/badge/status-all%2010%20steps%20tested-brightgreen)
+[![Check scripts](https://github.com/Snupick01/raspberry-pi-home-server/actions/workflows/check-scripts.yml/badge.svg)](https://github.com/Snupick01/raspberry-pi-home-server/actions/workflows/check-scripts.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 Each step says whether a command runs on your PC or on the Pi, and shows the output you should get, so you can tell whether it worked.
