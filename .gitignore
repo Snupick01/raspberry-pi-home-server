@@ -8,3 +8,5 @@ backups/
 logs/
 *.log
 uptime-kuma/data/
+uptime-kuma/restore.*/
+__pycache__/

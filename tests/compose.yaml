@@ -1,0 +1,14 @@
+# Disposable services for the GitHub-hosted runner. No ports, volumes or network.
+services:
+  migrate:
+    image: homelab-test
+    network_mode: none
+    command: ["/bin/true"]
+  uptime-kuma:
+    image: homelab-test
+    network_mode: none
+    container_name: uptime-kuma
+    command: ["sleep", "180"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
