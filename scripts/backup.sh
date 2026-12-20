@@ -130,8 +130,21 @@ for attempt in 1 2 3; do
 done
 ln -T -- "$temp_file" "$file"
 
-# Prune only old archives from this script, including the former HHMM names.
-find . -maxdepth 1 -regextype posix-extended -type f \
-  -regex './homelab-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}([0-9]{2})?\.tar\.gz' \
-  ! -samefile "$file" -mtime +"$KEEP_DAYS" -delete
+# After a long gap, every previous copy might be older than KEEP_DAYS.
+# Keep one independently verified predecessor, or defer pruning altogether.
+pattern='homelab-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}([0-9]{2})?\.tar\.gz'
+expired=(. -maxdepth 1 -regextype posix-extended -type f -regex "./$pattern"
+         ! -samefile "$file" -mtime +"$KEEP_DAYS")
+old=$(find "${expired[@]}" -print -quit)
+if [[ -n $old ]]; then
+  candidates=(homelab-*.tar.gz)
+  for ((i=${#candidates[@]}-1; i>=0; i--)); do
+    prior=${candidates[i]}
+    [[ $prior =~ ^$pattern$ && -f $prior && ! -L $prior && ! $prior -ef $file ]] || continue
+    if python3 -I "$HELPER" check "$prior" "$USER_HOME"; then
+      find "${expired[@]}" ! -samefile "$prior" -delete
+      break
+    fi
+  done
+fi
 echo "$(date '+%F %T') backup written: $DEST/$file ($(du -h "$file" | cut -f1))"

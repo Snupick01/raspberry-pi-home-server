@@ -126,7 +126,11 @@ class BackupTests(unittest.TestCase):
             [[ $1 == -I && $2 == "$FIXTURE/homelab-archive.py" && $3 == check ]]
             [[ $5 == "$FIXTURE/home/pi" && $(stat -c %a "$4") == 600 ]]
             [[ -f .homelab-backup-incomplete ]]
-            echo verify >> "$FIXTURE/events"
+            if [[ $4 == homelab-* ]]; then
+                echo predecessor >> "$FIXTURE/events"
+            else
+                echo verify >> "$FIXTURE/events"
+            fi
             exec "$PYTHON" "$@"
         """)
         self.stub("ln", r"""
@@ -136,7 +140,7 @@ class BackupTests(unittest.TestCase):
         """)
         self.stub("find", """
             [[ $PWD == "$FIXTURE/home/pi/backups" && $1 == . ]]
-            echo prune >> "$FIXTURE/events"
+            if [[ ${!#} == -delete ]]; then echo prune >> "$FIXTURE/events"; fi
             exec /usr/bin/find "$@"
         """)
 
@@ -158,6 +162,15 @@ class BackupTests(unittest.TestCase):
 
     def test_only_verified_private_archive_is_published_then_old_names_pruned(self):
         self.marker.touch()
+        previous = self.dest / "homelab-2025-02-01-0315.tar.gz"
+        with tarfile.open(previous, "w:gz") as archive:
+            archive.add(self.app, arcname=str(self.app).lstrip("/"))
+        previous.chmod(0o600)
+        os.utime(previous, (1, 1))
+        broken = self.dest / "homelab-2025-03-01-0315.tar.gz"
+        broken.write_bytes(b"partial")
+        broken.chmod(0o600)
+        os.utime(broken, (2, 2))
         (self.app / "data.before-restore").mkdir()
         (self.app / "data.before-restore/private").write_text("excluded")
         (self.data / "upload").write_text("image")
@@ -169,18 +182,27 @@ class BackupTests(unittest.TestCase):
         unrelated.touch()
         os.utime(unrelated, (0, 0))
         self.backup(success=True)
+        self.assertTrue(previous.is_file())
+        self.assertFalse(broken.exists())
         self.assertFalse(self.old.exists())
         self.assertTrue(unrelated.exists())
         self.assertEqual(self.archive.stat().st_mode & 0o777, 0o600)
         self.assertEqual(self.dest.stat().st_mode & 0o777, 0o700)
         self.assertEqual(self.log.read_text().splitlines(),
                          ["chown 1000:1200", "stop", "copy", "start", "verify",
-                          "chown 1000:1200", "prune"])
+                          "chown 1000:1200", "predecessor", "predecessor", "prune"])
         with tarfile.open(self.archive) as tar:
             self.assertIn(str(optional / "health.conf").lstrip("/"), tar.getnames())
             self.assertNotIn("before-restore", str(tar.getnames()))
             for upload in ("upload", "another"):
                 self.assertTrue(tar.getmember(str(self.data / upload).lstrip("/")).isfile())
+
+    def test_defer_pruning_without_a_verified_predecessor(self):
+        self.old.chmod(0o600)
+        self.backup(success=True)
+        self.assertTrue(self.old.is_file())
+        self.assertTrue(self.archive.is_file())
+        self.assertNotIn("prune", self.log.read_text())
 
     def test_existing_name_never_overwritten(self):
         self.archive.write_bytes(b"first")

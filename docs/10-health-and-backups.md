@@ -61,6 +61,8 @@ Look for `compose.yaml`, `data/db-config.json` and `data/kuma.db` under your use
 
 A backup gets its final name only after the checks pass. On failure, check the error and fix the cause before trying again. An unfinished run can leave a hidden `.homelab-backup-incomplete` marker. The health check warns about it even if yesterday's backup is still fresh. A successful run clears it.
 
+Automatic cleanup keeps about a week of archives and at least one earlier verified copy, even after a long break. If no earlier copy passes verification, cleanup waits until a later run.
+
 ## 3. Test a restore
 
 > [!IMPORTANT]
