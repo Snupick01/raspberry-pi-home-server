@@ -56,15 +56,17 @@ def unpack(stream, home, data, stage):
                 continue
             if relative == "data" and not member.isdir():
                 raise ValueError("Invalid Kuma data directory")
-            if not stage and relative not in required and not relative.startswith("data/kuma.db-"):
-                continue
             target = data.parent / relative
             if member.isdir():
                 target.mkdir(parents=True, exist_ok=True)
             else:
                 target.parent.mkdir(parents=True, exist_ok=True)
-                with archive.extractfile(member) as source, target.open("xb") as output:
-                    shutil.copyfileobj(source, output)
+                # Exercise the same paths in both modes. Empty placeholders catch
+                # file/directory conflicts without rewriting uploads at each check.
+                with target.open("xb") as output:
+                    if stage or relative in required or relative.startswith("data/kuma.db-"):
+                        with archive.extractfile(member) as source:
+                            shutil.copyfileobj(source, output)
             if stage:
                 owners.append((target, member.uid, member.gid))
 

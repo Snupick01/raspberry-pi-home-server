@@ -135,6 +135,18 @@ class ArchiveTests(unittest.TestCase):
                 self.run_helper()
                 self.assertFalse((self.root / "escaped").exists())
 
+    def test_check_and_stage_both_reject_conflicting_paths_in_either_order(self):
+        names = [PREFIX + "data/icon", PREFIX + "data/icon/file.png"]
+        for order in (names, names[::-1]):
+            with self.subTest(order=order):
+                for name in order:
+                    self.files[name] = b"content"
+                self.pack()
+                self.run_helper("check")
+                self.run_helper("stage")
+                for name in order:
+                    del self.files[name]
+
     def test_refuse_nonempty_staging_area(self):
         self.pack()
         target = self.stage / "data"

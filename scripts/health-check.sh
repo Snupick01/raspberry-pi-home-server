@@ -100,10 +100,22 @@ check_exited_container() {
   problems+=("$name not running")
 }
 
+list_containers() {
+  local snapshot
+  local options=(--all --filter label=com.docker.compose.project --format '{{.ID}} {{.Names}} {{.Status}}')
+  snapshot=$(docker ps "${options[@]}") || return 1
+  if [[ $snapshot == *'(health: starting)'* ]]; then
+    # Give all services one shared startup grace period after a restart.
+    sleep 30 || return 1
+    docker ps "${options[@]}"
+  else
+    printf '%s\n' "$snapshot"
+  fi
+}
+
 if ! command -v docker >/dev/null 2>&1; then
   problems+=("Docker is not installed")
-elif containers=$(docker ps --all --filter label=com.docker.compose.project \
-    --format '{{.ID}} {{.Names}} {{.Status}}'); then
+elif containers=$(list_containers); then
   listed=" "
   while read -r id name state; do
     [[ -n $id ]] || continue
@@ -111,6 +123,7 @@ elif containers=$(docker ps --all --filter label=com.docker.compose.project \
     echo "Container $name: $state"
     case "$state" in
       Up*unhealthy*) problems+=("$name unhealthy") ;;
+      Up*'health: starting'*) problems+=("$name still starting") ;;
       Up*[Pp]aused*) problems+=("$name paused") ;;
       Up*) ;;
       Exited*) check_exited_container "$id" "$name" ;;

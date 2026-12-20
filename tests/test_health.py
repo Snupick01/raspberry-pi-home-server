@@ -50,6 +50,7 @@ class HealthTest(unittest.TestCase):
         for utility in ("awk", "cut", "dirname", "head", "paste", "sed", "tail", "tr"):
             self.stub(utility, f'exec /usr/bin/{utility} "$@"')
         self.stub("date", "echo 1800000000")
+        self.stub("sleep", '[[ $1 == 30 ]] && : > waited')
         self.stub("hostname", "echo homelab")
         self.stub("uptime", "echo 'up 3 days'")
         self.stub("df", 'echo "${DISK:-20}%"')
@@ -77,6 +78,10 @@ class HealthTest(unittest.TestCase):
                         exit "$PEER_EXIT"
                     fi
                     [[ "$*" == *--all* && "$*" == *com.docker.compose.project* ]] || exit 12
+                    if [[ -f waited ]]; then
+                        echo "$AFTER_START"
+                        exit "$RETRY_EXIT"
+                    fi
                     printf '%s\\n' "$CONTAINERS"
                     exit "$DOCKER_EXIT" ;;
                 inspect)
@@ -108,10 +113,13 @@ class HealthTest(unittest.TestCase):
 
     def check(self, expected, *, push=True, **changes):
         self.sent.unlink(missing_ok=True)
+        (self.root / "waited").unlink(missing_ok=True)
         env = dict(
             os.environ,
             INTERPRETER=Path(sys.executable).as_posix(),
             CONTAINERS=KUMA,
+            AFTER_START=KUMA,
+            RETRY_EXIT="0",
             DOCKER_EXIT="0",
             INSPECTION=GOOD_INSPECT,
             INSPECT_EXIT="0",
@@ -196,6 +204,15 @@ class HealthTest(unittest.TestCase):
         for services in ("", MIGRATION):
             report = self.check("down", CONTAINERS=services)
             self.assertIn("uptime-kuma is missing", report)
+
+    def test_startup_gets_one_retry_and_must_become_healthy(self):
+        starting = KUMA.replace("(healthy)", "(health: starting)")
+        self.check("up", CONTAINERS=starting)
+        self.assertTrue((self.root / "waited").exists())
+        report = self.check("down", CONTAINERS=starting, AFTER_START=starting)
+        self.assertIn("uptime-kuma still starting", report)
+        report = self.check("down", CONTAINERS=starting, RETRY_EXIT="1")
+        self.assertIn("Docker daemon", report)
 
     def test_exact_required_names_and_comments(self):
         services = KUMA + "\nabc123 pi.web-1 Up 1 hour\nca1234 Pi_cache Up 1 hour"

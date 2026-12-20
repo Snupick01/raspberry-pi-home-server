@@ -118,7 +118,7 @@ Result: All OK
 | The card is at least 80% full | A full card stops programs and backups |
 | A service has failed | Something that should be running isn't |
 | The firewall is off | Step 5 no longer protects you |
-| Uptime Kuma is missing or a Compose service is stopped, paused or unhealthy | The dashboard may be down |
+| Uptime Kuma is missing or a Compose service is stopped, paused, unhealthy or still starting after a 30-second recheck | The dashboard may be down |
 | The latest backup is missing, invalid, unfinished or at least 26 hours old | Recovery may be out of date or impossible |
 | The Pi reaches 75 °C, or `Throttled` isn't `0x0` | Check cooling and the power supply |
 
