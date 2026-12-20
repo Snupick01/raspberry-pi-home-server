@@ -1,7 +1,6 @@
 name: Check scripts
 
-# Checks the backup and health-check scripts on every change,
-# so a typo is caught here instead of on the Pi at 3 a.m.
+# Exercise recovery with temporary data and a simulated Docker daemon.
 on:
   push:
   pull_request:
@@ -18,7 +17,7 @@ jobs:
 
       - name: Bash syntax check
         run: |
-          for f in scripts/*.sh; do
+          for f in scripts/*.sh tests/*.sh; do
             echo "Checking $f"
             bash -n "$f"
           done
@@ -26,4 +25,37 @@ jobs:
       - name: ShellCheck
         run: |
           shellcheck --version
-          shellcheck scripts/*.sh
+          shellcheck scripts/*.sh tests/*.sh
+
+  regression-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test monitoring, backup and recovery
+        run: python3 -B -m unittest discover -s tests -v
+      - name: Rehearse a backup, restore and rollback on Debian 13
+        run: |
+          docker build -t homelab-test -f tests/Dockerfile .
+          docker run --rm --network none homelab-test
+      - name: Check the migration exception against real Compose labels
+        working-directory: tests
+        env:
+          COMPOSE_PROJECT_NAME: homelab-ci
+        run: |
+          trap 'docker compose down --timeout 1' EXIT
+          docker compose up --pull never -d
+          python3 -B - <<'PY'
+          import shutil
+          from test_health import HealthTest
+          fixture = HealthTest()
+          try:
+              fixture.setUp()
+              fixture.stub("docker", f'exec {shutil.which("docker")} "$@"')
+              report = fixture.check("up")
+              fixture.assertIn("homelab-ci-migrate-1: Exited (0)", report)
+              fixture.required.write_text("missing-service\n")
+              fixture.assertIn("missing-service", fixture.check("down"))
+          finally:
+              fixture.doCleanups()
+          PY

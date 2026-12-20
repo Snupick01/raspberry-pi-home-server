@@ -15,22 +15,26 @@
 
 If the report lists a problem, or no report arrives for 25 hours, Uptime Kuma sends you a Telegram message, like the monitors from Step 8.
 
-Both scripts are in this repository: [scripts/](../scripts/).
+The [scripts](../scripts/) use the SQLite setup from Step 8. This protects your Kuma monitors, history and settings. Other Docker apps need their own backups.
 
 ## 1. Install the scripts
 
-**On the Pi:**
+**On the Pi**, outside the scheduled backup and health checks, run these lines in order. Stop if a command fails.
 
 ```bash
-cd ~/raspberry-pi-home-server && git pull
+cd ~/raspberry-pi-home-server && git pull --ff-only
+python3 -c 'import sqlite3, tarfile'
+mv --help | grep -- --exchange
+sudo install -m 644 scripts/homelab-archive.py /usr/local/sbin/homelab-archive.py
 sudo install -m 755 scripts/backup.sh /usr/local/sbin/homelab-backup
 sudo install -m 755 scripts/health-check.sh /usr/local/sbin/homelab-health
+sudo install -m 755 scripts/restore.sh /usr/local/sbin/homelab-restore
 ```
 
-This copies the scripts to the system's program folder, owned by root. Root will run them every day, so only an admin should be able to change them.
+The Python check should finish silently. The next command should show `--exchange`, the [Debian 13 option](https://manpages.debian.org/trixie/coreutils/mv.1.en.html) that swaps two directories in one operation. These scripts assume your Pi user has ID 1000, the container is named `uptime-kuma` and it uses `~/uptime-kuma/data`.
 
 > [!NOTE]
-> The scripts find your user by themselves: on Raspberry Pi OS, the user you made in Imager is always user number 1000.
+> **Updating an existing setup?** A Git pull alone leaves the installed scripts unchanged. Install all four files above, then check a new backup and run the health check. Your current cron entries and push URL keep working. Skip the restore exercise on an active server unless you intend to revert its data. Skip the schedule setup if the jobs already exist.
 
 ## 2. Make a backup
 
@@ -38,86 +42,52 @@ This copies the scripts to the system's program folder, owned by root. Root will
 sudo homelab-backup
 ```
 
-**What you should see:** Uptime Kuma stops for a few seconds and starts again.
+The script briefly stops a running Uptime Kuma to copy its files. It restarts Kuma before testing the compressed archive, required files and SQLite database. A container that was already stopped stays stopped. A backup and a restore cannot run at the same time.
+
+**Example output**
 
 ```
-[+] stop 1/1
- ✔ Container uptime-kuma Stopped                                   4.4s
-2026-12-03 04:26:03 backup written: /home/alex/backups/homelab-2026-12-03-0426.tar.gz (48K)
-[+] start 1/1
- ✔ Container uptime-kuma Started                                   0.2s
+2026-12-03 04:26:03 backup written: /home/alex/backups/homelab-2026-12-03-042603.tar.gz (48K)
 ```
 
-Look at the file and what's inside it:
+List your files, then use the exact filename printed on your Pi in place of the example.
 
 ```bash
 ls -l ~/backups
-tar -tzf ~/backups/homelab-*.tar.gz | head -20
+tar -tzf ~/backups/homelab-2026-12-03-042603.tar.gz | head -20
 ```
 
-**What you should see:**
+Look for `compose.yaml`, `data/db-config.json` and `data/kuma.db` under your user's `uptime-kuma` folder. System settings such as the SSH and firewall configuration are also saved when present. Keep the file private (`-rw-------`). It can contain your Telegram token and push URL.
 
-```
--rw------- 1 alex alex 49035 Dec  3 04:26 homelab-2026-12-03-0426.tar.gz
-home/alex/uptime-kuma/
-home/alex/uptime-kuma/data/
-home/alex/uptime-kuma/data/kuma.db
-…
-etc/ssh/sshd_config.d/10-hardening.conf
-…
-etc/ufw/user.rules
-…
-```
+A backup gets its final name only after the checks pass. On failure, check the error and fix the cause before trying again. An unfinished run can leave a hidden `.homelab-backup-incomplete` marker. The health check warns about it even if yesterday's backup is still fresh. A successful run clears it.
 
-- `-rw-------` means only you can read the file. That matters, because Uptime Kuma's database holds your Telegram bot token.
-- `kuma.db` holds your monitors and settings. The `etc/…` lines are the SSH and firewall settings.
+Automatic cleanup keeps about a week of archives and at least one earlier verified copy, even after a long break. If no earlier copy passes verification, cleanup waits until a later run.
 
 ## 3. Test a restore
 
-You'll make a change **after** the backup, restore the backup, and check that the change is gone.
+> [!IMPORTANT]
+> A restore takes the dashboard back to the time of the backup, including monitor settings and history. Use your own trusted backups from this Pi. Allow room for another copy of the data. Keep the current dashboard open so you can check the result.
 
-**a. In Uptime Kuma:** **+ Add New Monitor** → **HTTP(s)**, name `Restore test`, URL `https://example.com` → **Save**. You now have one more monitor than the backup knows about.
+**a. In Uptime Kuma** add a monitor after making the backup. Choose **+ Add New Monitor** → **HTTP(s)**, name it `Restore test`, enter `https://example.com` and click **Save**.
 
-**b. On the Pi, one line at a time:**
-
-```bash
-cd ~/uptime-kuma
-latest=$(ls ~/backups/homelab-*.tar.gz | tail -n 1) && echo "$latest"
-sudo docker compose stop
-sudo mv data data.before-restore
-sudo tar -xzf "$latest" -C / "home/$USER/uptime-kuma/data"
-sudo docker compose start
-sudo ls data
-```
-
-| Line | What it does |
-|---|---|
-| `latest=…` | Finds your newest backup and shows its name |
-| `stop` | Stops Uptime Kuma |
-| `mv` | Moves the current data aside, so nothing is lost if the restore goes wrong |
-| `tar -xzf … -C /` | Puts only the Uptime Kuma data from the backup back where it came from |
-| `start` | Starts Uptime Kuma again |
-
-**What you should see** after the last line: `db-config.json  docker-tls  kuma.db  screenshots  upload`
-
-**c. Refresh the dashboard.** `Restore test` is **gone**, and your other monitors are there with their history.
-
-> [!CAUTION]
-> **If the dashboard looks wrong at this point,** put back the data you moved aside, and keep `data.before-restore`:
->
-> ```bash
-> sudo docker compose stop
-> sudo rm -r data && sudo mv data.before-restore data
-> sudo docker compose start
-> ```
->
-> Once `data.before-restore` is deleted, the backup is your only copy. To restore it then, follow [Troubleshooting → Uptime Kuma shows its first-time setup page](troubleshooting.md#uptime-kuma-shows-its-first-time-setup-page-and-the-monitors-are-gone).
-
-**d. Only when the dashboard looks right,** delete the data you moved aside:
+**b. On the Pi**, restore the newest backup by filename.
 
 ```bash
-sudo rm -r data.before-restore
+sudo homelab-restore
 ```
+
+This checks the archive and prepares a separate copy before stopping Kuma. Only the dashboard's data is restored. The Compose file and system settings stay in place. If a running Kuma fails to restart with the new data, the script tries to put the previous folder back and restart it. Read any errors before retrying.
+
+**c. Save the rollback command** printed when there was a previous database. The folder name is different each time. Your output might look like this.
+
+```
+Previous data kept in /home/alex/uptime-kuma/restore.a1B2c3D4e5/data
+To swap back: sudo homelab-restore --rollback restore.a1B2c3D4e5
+```
+
+**d. Refresh the dashboard.** The `Restore test` monitor should be gone. Your earlier monitors and history should be there. If anything looks wrong, run the exact rollback command you saved. It swaps the folders again and keeps both copies. If Kuma was stopped before the restore, start it with `sudo docker start uptime-kuma` when you are ready.
+
+Saved restore folders take up disk space. They are excluded from new backups and automatic cleanup. Keep them until you've checked the dashboard and have another verified backup. See [Troubleshooting](troubleshooting.md#backups) to choose an older archive.
 
 ## 4. Run the health check
 
@@ -136,7 +106,7 @@ Failed services: none
 Firewall: active
 Updates waiting: 0
 Container uptime-kuma: Up 29 seconds (healthy)
-Last backup: homelab-2026-12-03-0426.tar.gz, 0 h ago
+Last backup: homelab-2026-12-03-042603.tar.gz, 0 h ago
 Temperature: 48.8 °C
 Throttled: 0x0
 
@@ -145,12 +115,18 @@ Result: All OK
 
 | It warns when | Because |
 |---|---|
-| The card is more than 80% full | A full card stops programs and backups |
+| The card is at least 80% full | A full card stops programs and backups |
 | A service has failed | Something that should be running isn't |
 | The firewall is off | Step 5 no longer protects you |
-| A container isn't running or is unhealthy | The dashboard may be down |
-| The last backup is more than 26 hours old | The nightly backup didn't run |
-| The Pi is hotter than 75 °C, or `Throttled` isn't `0x0` | The Pi slowed itself down because of heat or a weak power supply |
+| Uptime Kuma is missing or a Compose service is stopped, paused, unhealthy or still starting after a 30-second recheck | The dashboard may be down |
+| The latest backup is missing, invalid, unfinished or at least 26 hours old | Recovery may be out of date or impossible |
+| The Pi reaches 75 °C, or `Throttled` isn't `0x0` | Check cooling and the power supply |
+
+If Docker or the service manager cannot be queried, the check reports a problem. Some Compose apps run a database migration once and then exit. A successful migration is expected when a running service in the same project explicitly depends on its completion. A failed migration still triggers an alert.
+
+**Optional for other apps.** Uptime Kuma is always required. To catch other Compose containers that disappear entirely, put their exact names in `/etc/homelab/required-containers`, one per line. Use `sudo docker ps --format '{{.Names}}'` to see the running names. Only list containers that should stay running. Use `sudoedit /etc/homelab/required-containers` after creating the settings folder in section 5.
+
+The command returns a nonzero exit code for a problem or a failed push. If you see a delivery failure, check the local log and the dashboard. The report cannot reach Telegram through a stopped Kuma.
 
 ## 5. Let Uptime Kuma watch the reports
 
@@ -211,7 +187,7 @@ Root's schedule should be empty so far (`no crontab for root`):
 sudo crontab -l
 ```
 
-Add the two jobs (one line), then show them:
+Only continue if root has no scheduled jobs. The next command replaces root's schedule. If jobs already exist, use `sudo crontab -e` to add just the two missing entries from the example below and preserve the rest.
 
 ```bash
 printf '%s\n' '# Raspberry Pi home server (Step 10)' '30 3 * * * /usr/local/sbin/homelab-backup >> /var/log/homelab-backup.log 2>&1' '0 9 * * * /usr/local/sbin/homelab-health > /var/log/homelab-health.log 2>&1' | sudo crontab -
@@ -234,11 +210,12 @@ cat /var/log/homelab-health.log
 
 ## 7. Save the schedule on GitHub
 
-The schedule now exists only on the Pi. Keep a copy in your repository, next to the other settings in [config/](../config/). This is your first change made **on the Pi** and sent to GitHub:
+Keep just the two homelab jobs in your repository, next to the other settings in [config/](../config/). Check the file before committing it and leave out any private jobs or credentials.
 
 ```bash
 cd ~/raspberry-pi-home-server
-sudo crontab -l > config/root-crontab
+sudo crontab -l | grep -E '/usr/local/sbin/homelab-(backup|health) ' > config/root-crontab
+cat config/root-crontab
 git status
 git add config/root-crontab
 git commit -m "Add the schedule for the backup and health check"

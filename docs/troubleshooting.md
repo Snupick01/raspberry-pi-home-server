@@ -167,18 +167,33 @@ cd ~/uptime-kuma && sudo docker compose ps
 
 ### Uptime Kuma shows its first-time setup page, and the monitors are gone
 
-Its `data` folder was deleted or emptied, for example by undoing a restore test after `data.before-restore` was already deleted. **Don't fill in the setup page.** Put the data back from your newest backup, **on the Pi**:
+Leave the setup page alone. Check that you have the Step 8 container, enough free space for a second copy, and a backup from this Pi. If you have an older version of the scripts, [install all four files](10-health-and-backups.md#1-install-the-scripts) first. Avoid making a new backup of an empty dashboard.
 
 ```bash
-cd ~/uptime-kuma
-latest=$(ls ~/backups/homelab-*.tar.gz | tail -n 1) && echo "$latest"
-sudo docker compose stop
-sudo rm -r data
-sudo tar -xzf "$latest" -C / "home/$USER/uptime-kuma/data"
-sudo docker compose start
+sudo docker inspect --format '{{.State.Status}}' uptime-kuma
+df -h ~/uptime-kuma
+ls -l ~/backups
 ```
 
-Refresh the dashboard and log in again if asked. Everything up to the time of that backup is back.
+If the container is missing, check the [Step 8 setup](08-docker-monitoring.md) before going further. If this happened immediately after a restore, use the exact rollback command printed by that restore to return to the previous copy.
+
+Otherwise, choose an archive from before the problem started. Replace the filename below with your own.
+
+```bash
+sudo homelab-restore ~/backups/homelab-2026-12-03-042603.tar.gz
+```
+
+The script verifies the archive, prepares the new data in a separate folder and keeps the existing data for rollback. It leaves a previously stopped container stopped. If needed, start it with `sudo docker start uptime-kuma`. Save the rollback command, refresh the dashboard and check your monitors and their history. The [restore exercise](10-health-and-backups.md#3-test-a-restore) shows what to expect.
+
+### The latest backup failed verification
+
+The health check and restore use the newest timestamp in the filename, including older backups with four time digits. They stop on a bad archive so you can choose an earlier one yourself. To check a specific file without changing the dashboard, replace the example filename and run
+
+```bash
+python3 -I /usr/local/sbin/homelab-archive.py check ~/backups/homelab-2026-12-03-042603.tar.gz "$HOME"
+```
+
+A successful check finishes silently. If the last backup was incomplete, inspect `/var/log/homelab-backup.log` and check free space. Make sure Uptime Kuma is running and shows your expected data before retrying `sudo homelab-backup`. Do not delete the previous archives to clear the warning.
 
 ## Typing commands
 
